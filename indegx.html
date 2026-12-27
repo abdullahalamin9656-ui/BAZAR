@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>কমলা বাজার</title>
+<meta name="claude:search" content="অরেঞ্জ ও অফ-হোয়াইট রঙের একটি অনলাইন দোকানের ডেমো। ক্যাটাগরি বাছাই, প্রোডাক্টের বিস্তারিত পপ-আপ, কার্ট ও Buy Now দেখে নেওয়া যায়। E-commerce storefront demo.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--o:#f26a0f;--bg:#faf7f2;--card:#fff;--ink:#27201b;--mut:#776b61;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Outfit,'Noto Sans Bengali',sans-serif;line-height:1.6}
+h1,h2,h3,header b,footer b{font-weight:700}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--o);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+header b{font-size:1.4rem}
+main,.wrap{max-width:960px;margin:auto;padding:16px}
+button{font:inherit;font-weight:600;border:1.5px solid var(--o);border-radius:8px;padding:8px 12px;cursor:pointer;background:#fff;color:#b84a00}
+button.f{background:var(--o);color:#fff}
+.banner{color:var(--ink);background:#ffe3cc;border-radius:16px;padding:28px 20px}
+.banner h1{margin:0;font-size:1.9rem;line-height:1.3}
+.slider{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:16px}
+.slider .banner{flex:0 0 100%;scroll-snap-align:start;min-height:160px;border-radius:0}
+.banner.b2{background:#ffd3a8}.banner.b3{background:#fff1e3}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.dots button{padding:2px 12px}
+footer{background:#27201b;color:#fff;margin-top:24px;padding-bottom:72px;overflow-wrap:anywhere}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.fc{display:block;color:#fff;text-decoration:none;background:#ffffff12;border:1px solid #ffffff24;border-top:3px solid var(--o);border-radius:14px;padding:14px;transition:transform .2s,background .2s,box-shadow .2s}
+.fc p{margin:4px 0 0}
+.fc:hover,.fc:active,.fc:focus-visible{transform:translateY(-4px);background:var(--o);box-shadow:0 8px 20px #0006}
+@media (prefers-reduced-motion:reduce){.fc{transition:none}}
+.dots button{width:10px;height:10px;padding:0;border:0;border-radius:9px;background:#d8cec3;transition:width .2s}
+.dots button.on{width:26px;background:var(--o)}
+.cats button.on{background:var(--o);color:#fff}
+input,textarea{font:inherit;width:100%;padding:10px 12px;border:1.5px solid #ddd3c8;border-radius:10px;background:#fff;color:var(--ink);margin-top:8px}
+#q{margin:0 0 4px}
+.pic img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:8px}
+.price del{color:var(--mut);margin-left:8px;font-weight:400}
+.off{align-self:flex-start;background:#d92d20;color:#fff;font-size:.8rem;font-weight:700;border-radius:6px;padding:1px 8px}
+.line{display:flex;align-items:center;gap:6px;margin:8px 0}.line span{flex:1}.line button{padding:2px 11px}
+.fc.wide{grid-column:1/-1}
+.send{display:block;text-align:center;background:#25d366;color:#06331a;font-weight:700;border-radius:10px;padding:10px;text-decoration:none;margin-top:10px}
+.wa{position:fixed;right:16px;bottom:0;margin-bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:3;width:56px;height:56px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 4px 12px #0004}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:16px 0}
+.cats button{white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{color:var(--ink);background:var(--card);border-radius:12px;padding:10px;box-shadow:0 2px 10px #0000000f;display:flex;flex-direction:column;gap:6px}
+.pic{font-size:4rem;text-align:center;background:#faf7f2;border-radius:8px;padding:14px;cursor:pointer;border:0}
+.price{color:#b84a00;font-weight:700}
+dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,420px);max-height:85vh;background:#fff;color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog .pic{font-size:7rem;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+</style>
+</head>
+<body>
+<header><b>বাজার</b><button id="cartBtn">কার্ট (0)</button></header>
+<main>
+<div class="slider" id="slider"></div>
+<div class="dots" id="dots"></div>
+<input id="q" type="search" placeholder="পণ্য খুঁজুন" aria-label="পণ্য খুঁজুন">
+<nav class="cats" id="cats"></nav>
+<div class="grid" id="grid"></div>
+</main>
+<footer><div class="wrap fg"><div class="fc"><b>বাজার</b><p>আপনার অনলাইন দোকান।</p></div><a class="fc" href="https://wa.me/8801893241507" target="_blank" rel="noopener"><b>WhatsApp</b><p>01893241507</p></a><a class="fc wide" href="mailto:alaminabdullah339@gmail.com"><b>ইমেইল</b><p>alaminabdullah339@gmail.com</p></a><div class="fc"><b>ঠিকানা</b><p>আপনার দোকানের ঠিকানা</p></div><div class="fc"><b>ডেলিভারি ও রিটার্ন</b><p>আমাদের নীতি এখানে থাকবে।</p></div></div><div class="wrap"><small>© ২০২৬ বাজার</small></div></footer>
+<a class="wa" href="https://wa.me/8801893241507" target="_blank" rel="noopener" aria-label="WhatsApp-এ মেসেজ করুন"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/></svg></a>
+<dialog id="dlg"></dialog>
+<script type="module">
+import {db,collection,getDocs,getDoc,doc,addDoc,esc} from "./config.js";
+let P=[],WA="8801893241507",SHOP="বাজার";
+const $=id=>document.getElementById(id),cart={},dlg=$('dlg');
+const pic=i=>P[i][3]?`<img src="${P[i][3]}" alt="">`:"🛍️";
+let cat="সব",order={};
+const btns=i=>`<button data-add="${i}">Add to Cart</button><button class="f" data-buy="${i}">Buy Now</button>`;
+const price=i=>`<span class="price">৳${P[i][2]}${P[i][5]>P[i][2]?`<del>৳${P[i][5]}</del>`:""}</span>`;
+const off=i=>P[i][5]>P[i][2]?`<span class="off">${Math.round((1-P[i][2]/P[i][5])*100)}% ছাড়</span>`:"";
+function show(){const q=$('q').value.trim();
+$('grid').innerHTML=P.map((p,i)=>(cat==="সব"||p[1]===cat)&&p[0].includes(q)?`<article class="card">${off(i)}<button class="pic" data-open="${i}" aria-label="${p[0]} দেখুন">${pic(i)}</button><b data-open="${i}">${p[0]}</b>${price(i)}${btns(i)}</article>`:"").join('')||'<p>কোনো পণ্য পাওয়া যায়নি। অন্য নাম দিয়ে খুঁজুন।</p>';
+document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('on',x.dataset.cat===cat))}
+function open(html){dlg.innerHTML=html+'<div class="row"><button data-close>বন্ধ করুন</button></div>';if(!dlg.open)dlg.showModal()}
+const total=o=>Object.keys(o).reduce((s,i)=>s+P[i][2]*o[i],0);
+const count=()=>$('cartBtn').textContent=`কার্ট (${Object.values(cart).reduce((a,b)=>a+b,0)})`;
+function cartView(){const k=Object.keys(cart);open(`<h2>আপনার কার্ট</h2>${k.map(i=>`<div class="line"><span>${P[i][0]}: ৳${P[i][2]*cart[i]}</span><button data-qty="${i}" data-n="-1" aria-label="কমান">−</button>${cart[i]}<button data-qty="${i}" data-n="1" aria-label="বাড়ান">+</button><button data-del="${i}">মুছুন</button></div>`).join('')||'কার্ট খালি। একটি প্রোডাক্ট যোগ করুন।'}<h3>মোট: ৳${total(cart)}</h3>${k.length?'<button class="f" data-checkout>অর্ডার করুন</button>':''}`)}
+function form(o){order=o;open(`<h2>অর্ডার করুন</h2>${Object.keys(o).map(i=>`<div>${P[i][0]} × ${o[i]}</div>`).join('')}<h3>মোট: ৳${total(o)} (ডেলিভারি চার্জ আলাদা)</h3><input id="n" placeholder="আপনার নাম" autocomplete="name"><input id="ph" type="tel" placeholder="মোবাইল নম্বর" autocomplete="tel"><textarea id="ad" rows="2" placeholder="পুরো ঠিকানা"></textarea><p id="msg" role="alert"></p><button class="f" data-make>অর্ডার প্রস্তুত করুন</button><div id="out"></div>`)}
+async function make(){const v=['n','ph','ad'].map(x=>$(x).value.trim());$('out').innerHTML='';
+if(v.some(x=>!x)){$('msg').textContent='নাম, মোবাইল নম্বর ও ঠিকানা লিখুন।';return}
+$('msg').textContent='';
+const t=`নতুন অর্ডার (${SHOP})\n${Object.keys(order).map(i=>`${P[i][0]} × ${order[i]} = ৳${P[i][2]*order[i]}`).join('\n')}\nমোট: ৳${total(order)}\nনাম: ${v[0]}\nমোবাইল: ${v[1]}\nঠিকানা: ${v[2]}`;
+try{await addDoc(collection(db,'orders'),{items:Object.keys(order).map(i=>`${P[i][0]} × ${order[i]}`).join(', '),total:total(order),name:v[0],phone:v[1],address:v[2],status:'নতুন',time:Date.now()})}catch(e){}
+$('out').innerHTML=`<a class="send" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent(t)}">WhatsApp-এ অর্ডার পাঠান</a>`}
+$('q').oninput=show;
+$('cartBtn').onclick=cartView;
+const sl=$('slider'),mark=()=>document.querySelectorAll('[data-slide]').forEach((x,i)=>x.classList.toggle('on',i===Math.round(sl.scrollLeft/sl.clientWidth))),go=n=>sl.scrollTo({left:n*sl.clientWidth,behavior:'smooth'});
+sl.onscroll=mark;mark();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>go((Math.round(sl.scrollLeft/sl.clientWidth)+1)%(sl.children.length||1)),4000);
+document.addEventListener('click',e=>{const d=e.target.dataset;
+if(d.cat){cat=d.cat;show()}
+if(d.slide!==undefined)go(+d.slide);
+if(d.open){const p=P[d.open];open(`<div class="pic">${pic(d.open)}</div>${off(d.open)}<h2>${p[0]}</h2><p>${p[4]}</p><p>${price(d.open)}</p><div class="row">${btns(d.open)}</div>`)}
+if(d.add){cart[d.add]=(cart[d.add]||0)+1;count();e.target.textContent='যোগ হয়েছে'}
+if(d.buy)form({[d.buy]:1});
+if(d.qty){cart[d.qty]=Math.max(1,cart[d.qty]+ +d.n);count();cartView()}
+if(d.del){delete cart[d.del];count();cartView()}
+if('checkout' in d)form({...cart});
+if('make' in d)make();
+if('close' in d)dlg.close()});
+const all=async c=>(await getDocs(collection(db,c))).docs.map(x=>x.data());
+try{
+const [ps,cs,bs,st]=await Promise.all([all('products'),all('categories'),all('banners'),getDoc(doc(db,'settings','shop'))]);
+P=ps.map(p=>[esc(p.name),esc(p.cat),+p.price,esc(p.img),esc(p.desc),+p.old||0]);
+$('cats').innerHTML=["সব",...cs.map(c=>esc(c.name))].map(c=>`<button data-cat="${c}">${c}</button>`).join('');
+$('slider').innerHTML=bs.map(x=>`<section class="banner" ${x.img?`style="background:linear-gradient(#fff9,#fff9),url('${encodeURI(x.img)}') center/cover"`:""}><h1>${esc(x.title)}</h1><div>${esc(x.text)}</div></section>`).join('');
+$('dots').innerHTML=bs.map((x,i)=>`<button data-slide="${i}" aria-label="ব্যানার ${i+1}"></button>`).join('');
+const c=st.data()||{};
+if(c.color)document.documentElement.style.setProperty('--o',c.color);
+if(c.name){SHOP=c.name;document.title=c.name;document.querySelectorAll('header b,footer .fc:first-child b').forEach(e=>e.textContent=c.name)}
+if(c.whatsapp){WA=c.whatsapp.replace(/\D/g,'').replace(/^0/,'880');document.querySelectorAll('a[href*="wa.me"]').forEach(a=>a.href='https://wa.me/'+WA);document.querySelector('a.fc p').textContent=c.whatsapp}
+const f=document.querySelectorAll('div.fc p');
+if(c.address)f[1].textContent=c.address;
+if(c.policy)f[2].textContent=c.policy;
+show();mark();
+}catch(e){$('grid').innerHTML='<p>পণ্য লোড হয়নি। ইন্টারনেট দেখে পেজটি রিফ্রেশ করুন।</p>'}
+</script>
+</body>
+</html>
