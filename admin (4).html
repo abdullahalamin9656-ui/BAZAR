@@ -1,0 +1,79 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>অ্যাডমিন</title>
+<style>
+*{box-sizing:border-box}body{font-family:'Noto Sans Bengali',sans-serif;background:#faf7f2;color:#27201b;max-width:640px;margin:auto;padding:12px 12px 90px}
+input,select,textarea,button{font:inherit;width:100%;padding:11px 12px;margin:5px 0;border:1.5px solid #e5dcd2;border-radius:12px;background:#faf7f2;color:inherit}
+input[type=file]{border-style:dashed}button{background:#f26a0f;border-color:#f26a0f;color:#fff;font-weight:700;cursor:pointer}
+section{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 4px 16px #0000000d}h2{margin:0 0 10px;font-size:1.25rem}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:6px;overflow-x:auto;background:#faf7f2;padding:8px 0}
+nav button{width:auto;white-space:nowrap;margin:0;background:#fff;color:#b84a00}nav button.on{background:#f26a0f;color:#fff}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid #eee3d8;border-radius:14px;padding:10px 12px;margin-top:8px}
+.r span{flex:1 1 180px;overflow-wrap:anywhere}.r button,.r select{width:auto;margin:0;padding:7px 12px}
+.r [data-del]{background:#fff;color:#c4241a;border-color:#f3c3bf}.r [data-edit],.r [data-stock]{background:#fff1e3;color:#b84a00;border-color:#ffd3a8}
+#stat{background:#27201b;color:#fff;border-radius:14px;padding:12px}
+#msg:not(:empty){background:#e4f7ea;border-radius:12px;padding:10px 12px}
+[data-out]{background:#27201b;border-color:#27201b}[hidden]{display:none!important}
+header{background:#f26a0f;color:#fff;border-radius:18px;padding:14px 16px;font-size:1.3rem;font-weight:700}
+#home{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+#home button{margin:0;background:#fff;color:#27201b;border:0;border-top:4px solid #f26a0f;border-radius:18px;padding:20px 8px;box-shadow:0 4px 16px #00000012;transition:transform .15s}
+#home button:active{transform:scale(.96)}#home i{display:block;font-style:normal;font-size:2.4rem;pointer-events:none}
+#back{width:auto;background:#fff;color:#b84a00;margin-top:12px}
+#home button:last-child{order:-1;grid-column:1/-1}
+#home button{overflow:hidden;padding:0 0 12px}#home i{height:104px;display:grid;place-items:center;margin-bottom:8px;background:#fff1e3}
+#home img{width:100%;height:104px;object-fit:cover;pointer-events:none}
+#home em{display:block;font-style:normal;font-size:.85rem;font-weight:400;color:#b84a00;pointer-events:none;min-height:1.4em}
+.cp{display:block;margin-top:14px;border-top:1px solid #eee3d8;padding-top:10px;color:#776b61}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700&display=swap"></head><body><header>বাজার অ্যাডমিন</header>
+<section id="login"><h2>অ্যাডমিন লগইন</h2><input id="em" type="email" placeholder="ইমেইল"><input id="pw" type="password" placeholder="পাসওয়ার্ড"><button id="in">লগইন</button></section>
+<p id="msg" role="status"></p><div id="panel" hidden></div>
+<script type="module">
+import {app,db,collection,getDocs,getDoc,doc,addDoc,setDoc,updateDoc,deleteDoc,CLOUD,PRESET,esc} from "./config.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const $=id=>document.getElementById(id),auth=getAuth(app),say=t=>$('msg').textContent=t;
+const F={categories:['ক্যাটাগরি',{name:'ক্যাটাগরির নাম'}],products:['প্রোডাক্ট',{name:'নাম',price:'দাম',old:'আগের দাম (ঐচ্ছিক)',cat:'ক্যাটাগরি',desc:'বিবরণ',unit:'উপরের দাম কত ওজন/সাইজের (যেমন ৫০০ গ্রাম)',vars:'আরও ওজন ও দাম (যেমন ১ কেজি=1300, ২ কেজি=2500)',img:'ছবি (একাধিক বাছতে পারেন)'}],banners:['ব্যানার / স্লাইড',{title:'শিরোনাম',text:'লেখা',img:'ছবি'}]};
+const S={name:'দোকানের নাম',color:'মেইন কালার (যেমন #f26a0f)',whatsapp:'WhatsApp নম্বর',address:'ঠিকানা',policy:'ডেলিভারি ও রিটার্ন নীতি'};
+const data={},edit={};
+const field=(c,k,l)=>k=='img'?`<label>${l}<input type="file" accept="image/*" ${c=='products'?'multiple':''} id="${c}_${k}"></label>`:k=='cat'?`<select id="${c}_${k}"></select>`:`<input id="${c}_${k}" placeholder="${l}">`;
+$('panel').innerHTML=Object.entries(F).map(([c,[t,f]])=>`<section><h2>${t}</h2>${Object.entries(f).map(([k,l])=>field(c,k,l)).join('')}<button data-save="${c}">সেভ করুন</button><div id="${c}"></div></section>`).join('')+`<section><h2>কাস্টমাইজ</h2>${Object.entries(S).map(([k,l])=>field('s',k,l)).join('')}<button data-set>সেভ করুন</button></section><section><h2>কুপন</h2><input id="cc" placeholder="কোড (যেমন EID10)"><input id="cper" type="number" placeholder="কত % ছাড়"><button data-cps>সেভ করুন</button><div id="coupons"></div></section><section><h2>রিভিউ</h2><div id="reviews"></div></section><section><h2>অর্ডার</h2><p id="stat"></p><div id="orders"></div></section><button data-out>লগআউট</button>`;
+const secs=[...$('panel').querySelectorAll('section')];
+const ICON={'ক্যাটাগরি':'🗂️','প্রোডাক্ট':'📦','ব্যানার / স্লাইড':'🖼️','কাস্টমাইজ':'🎨','কুপন':'🎟️','রিভিউ':'⭐','অর্ডার':'🧾'};
+const tab=i=>{secs.forEach((x,j)=>x.hidden=i!=j);$('home').hidden=i>=0;$('back').hidden=i<0;scrollTo(0,0)};
+$('panel').insertAdjacentHTML('afterbegin',`<div id="home">${secs.map((x,i)=>{const t=x.querySelector('h2').textContent;return `<button data-tab="${i}"><i>${ICON[t]||'⚙️'}</i>${t}<em></em></button>`}).join('')}</div><button id="back" data-tab="-1">← সব অপশন</button>`);
+secs.forEach((x,i)=>x.insertAdjacentHTML('beforeend',`<label class="cp">এই কার্ডের ছবি<input type="file" accept="image/*" data-card="${i}"></label>`));
+const card=i=>$('home').children[i];
+const badges=()=>{const n={categories:data.categories.length,products:data.products.length,banners:data.banners.length,coupons:data.coupons.length,reviews:data.reviews.filter(x=>!x.approved).length,orders:data.orders.filter(o=>o.status=='নতুন').length};secs.forEach((x,i)=>{const k=Object.keys(n).find(k=>x.querySelector('#'+k));if(k)card(i).querySelector('em').textContent=k=='orders'?`${n[k]}টি নতুন`:k=='reviews'?`${n[k]}টি অপেক্ষায়`:`${n[k]}টি`})};
+const photo=(i,u)=>{const el=card(i)?.querySelector('i');if(!el)return;const im=new Image();im.src=u;im.alt='';el.textContent='';el.append(im)};
+tab(-1);
+async function load(){
+ for(const c of [...Object.keys(F),'orders','coupons','reviews']){data[c]=(await getDocs(collection(db,c))).docs.map(d=>({id:d.id,...d.data()}))}
+ for(const c in F)$(c).innerHTML=data[c].map(x=>`<div class="r"><span>${esc(x.name||x.title)}</span><button data-edit="${c}" data-id="${x.id}">এডিট</button><button data-del="${c}" data-id="${x.id}">ডিলিট</button></div>`).join('');
+ for(const x of data.products)$('products').querySelector(`[data-id="${x.id}"]`).insertAdjacentHTML('beforebegin',`<button data-stock="${x.id}">${x.out?'স্টকে আনুন':'স্টক শেষ'}</button>`);
+ $('coupons').innerHTML=data.coupons.map(x=>`<div class="r"><span>${esc(x.id)}: ${esc(x.percent)}%</span><button data-del="coupons" data-id="${esc(x.id)}">ডিলিট</button></div>`).join('');
+ $('reviews').innerHTML=data.reviews.map(x=>`<div class="r"><span>${esc(x.product)}: ${esc(x.name)} (${esc(x.stars)}★)<br>${esc(x.text)}</span>${x.approved?'':`<button data-ok="${x.id}">অনুমোদন</button>`}<button data-del="reviews" data-id="${x.id}">ডিলিট</button></div>`).join('');
+ const sum=f=>{const l=data.orders.filter(o=>o.status!='বাতিল'&&f(new Date(o.time)));return `${l.length}টি, ৳${l.reduce((a,o)=>a+(+o.total||0),0)}`},now=new Date();
+ $('stat').textContent=`আজ: ${sum(d=>d.toDateString()==now.toDateString())} | এই মাসে: ${sum(d=>d.getMonth()==now.getMonth()&&d.getFullYear()==now.getFullYear())}`;
+ $('products_cat').innerHTML=data.categories.map(x=>`<option>${esc(x.name)}</option>`).join('');
+ $('orders').innerHTML=data.orders.sort((a,b)=>b.time-a.time).map(o=>`<div class="r"><span>${esc(o.items)}<br>৳${esc(o.total)}, ${esc(o.name)}, ${esc(o.phone)}<br>${esc(o.address)}</span><select data-st="${o.id}">${['নতুন','পাঠানো হয়েছে','সম্পন্ন','বাতিল'].map(v=>`<option ${v==o.status?'selected':''}>${v}</option>`).join('')}</select><button data-del="orders" data-id="${o.id}">ডিলিট</button></div>`).join('');
+ badges();
+ for(const [i,u] of Object.entries((await getDoc(doc(db,'settings','cards'))).data()||{}))photo(i,u);
+ const s=(await getDoc(doc(db,'settings','shop'))).data()||{};for(const k in S)$('s_'+k).value=s[k]||'';
+}
+async function upload(file){const b=new FormData();b.append('file',file);b.append('upload_preset',PRESET);const j=await(await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`,{method:'POST',body:b})).json();if(!j.secure_url)throw Error(j.error?.message);return j.secure_url.replace('/upload/','/upload/f_auto,q_auto,w_900/')}
+$('in').onclick=()=>signInWithEmailAndPassword(auth,$('em').value,$('pw').value).catch(()=>say('ইমেইল বা পাসওয়ার্ড মেলেনি।'));
+onAuthStateChanged(auth,u=>{$('login').hidden=!!u;$('panel').hidden=!u;if(u)load().catch(e=>say('লোড হয়নি: '+e.message))});
+$('panel').onclick=async e=>{const d=e.target.dataset;if(e.target.tagName!='BUTTON')return;if(d.tab){say('');tab(+d.tab);return}e.target.disabled=true;try{
+ if(d.save){const c=d.save,o={};for(const k in F[c][1]){const el=$(c+'_'+k);if(k=='img'){if(el.files[0]){say('ছবি আপলোড হচ্ছে');const u=[];for(const file of el.files)u.push(await upload(file));o.img=u[0];if(c=='products')o.imgs=u}}else{o[k]=el.value.trim();if(k=='price'||k=='old')o[k]=o[k].replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[,৳\s]/g,'')}}
+  if(!(o.name||o.title)||(c=='products'&&!(+o.price>0))){say('নাম ও দাম ঠিকভাবে লিখুন।');return}
+  edit[c]?await updateDoc(doc(db,c,edit[c]),o):await addDoc(collection(db,c),o);delete edit[c];for(const k in F[c][1])$(c+'_'+k).value='';say('সেভ হয়েছে');await load()}
+ if(d.edit){const c=d.edit,x=data[c].find(v=>v.id==d.id);edit[c]=d.id;for(const k in F[c][1])if(k!='img')$(c+'_'+k).value=x[k]||'';$(c+'_'+Object.keys(F[c][1])[0]).focus()}
+ if(d.del){if(e.target.textContent!='নিশ্চিত?'){e.target.textContent='নিশ্চিত?';return}await deleteDoc(doc(db,d.del,d.id));await load()}
+ if(d.stock){await updateDoc(doc(db,'products',d.stock),{out:!data.products.find(v=>v.id==d.stock).out});await load()}
+ if(d.ok){await updateDoc(doc(db,'reviews',d.ok),{approved:true});await load()}
+ if('cps' in d){const code=$('cc').value.trim().toUpperCase(),percent=+$('cper').value;if(!code||code.includes('/')||!(percent>0&&percent<=90)){say('কোড ও ১ থেকে ৯০-এর মধ্যে ছাড় লিখুন।');return}await setDoc(doc(db,'coupons',code),{percent});say('সেভ হয়েছে');await load()}
+ if('set' in d){const o={};for(const k in S)o[k]=$('s_'+k).value.trim();await setDoc(doc(db,'settings','shop'),o);say('সেভ হয়েছে')}
+ if('out' in d)await signOut(auth);
+}catch(x){say('সমস্যা হয়েছে: '+x.message)}finally{e.target.disabled=false}};
+$('panel').onchange=async e=>{const d=e.target.dataset;try{
+ if(d.st){await updateDoc(doc(db,'orders',d.st),{status:e.target.value});data.orders.find(o=>o.id==d.st).status=e.target.value;badges();say('স্ট্যাটাস বদলানো হয়েছে')}
+ if(d.card&&e.target.files[0]){say('ছবি আপলোড হচ্ছে');const u=await upload(e.target.files[0]);await setDoc(doc(db,'settings','cards'),{[d.card]:u},{merge:true});photo(d.card,u);e.target.value='';say('কার্ডের ছবি বদলানো হয়েছে')}
+}catch(x){say('সমস্যা হয়েছে: '+x.message)}};
+</script></body></html>
